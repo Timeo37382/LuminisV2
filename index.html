@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Liste des joueurs liés au serveur LumiPlugin — Découvrez les membres de notre communauté Minecraft.">
+    <title>LumiPlugin — Joueurs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Canvas particules -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Fond orbes lumineux -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <img src="logo.png" alt="Logo" class="logo-img" id="logo-img">
+                <span class="logo-text">Lumi<span class="logo-accent">Plugin</span></span>
+            </div>
+            <nav class="header-nav">
+                <span class="nav-badge" id="player-count">
+                    <span class="badge-dot"></span>
+                    <span id="count-num">–</span> joueurs
+                </span>
+                <span class="refresh-badge" id="refresh-badge">
+                    <span class="refresh-dot"></span>
+                    Mis à jour <span id="last-refresh">––:––:––</span>
+                </span>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1 class="hero-title">
+            <span class="gradient-text">Luminis</span>
+        </h1>
+        <p class="hero-sub">Check tes stats et celle des autres ici !</p>
+    </section>
+
+    <!-- Onglets Navigation -->
+    <div class="tabs-container">
+        <button class="tab-btn active" id="tab-btn-players" onclick="switchTab('players')">Joueurs</button>
+        <button class="tab-btn" id="tab-btn-stats" onclick="switchTab('stats')">Statistiques</button>
+    </div>
+
+    <!-- Onglet Joueurs (Contenu) -->
+    <div id="players-tab" class="tab-content">
+        <!-- Barre de recherche -->
+        <div class="search-wrapper">
+            <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                </svg>
+                <input type="text" id="search-input" class="search-input" placeholder="Rechercher un joueur…">
+            </div>
+        </div>
+
+        <!-- Grille des joueurs -->
+        <main class="players-section">
+            <div class="players-grid" id="players-grid">
+                <!-- Cartes générées par JS -->
+            </div>
+
+            <!-- État vide -->
+            <div class="empty-state" id="empty-state" style="display:none;">
+                <div class="empty-icon"><img src="manette.png" alt="Manette" class="empty-manette-img"></div>
+                <h2>Aucun joueur trouvé</h2>
+            </div>
+
+            <!-- Chargement -->
+            <div class="loading-state" id="loading-state">
+                <div class="spinner"></div>
+                <p>Chargement des joueurs…</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Onglet Statistiques (Contenu) -->
+    <div id="stats-tab" class="tab-content" style="display: none;">
+        <div class="stats-tab-layout">
+            <!-- Panneau latéral des statistiques -->
+            <div class="stats-sidebar">
+                <h3>Catégories</h3>
+                <button class="sidebar-btn active" id="btn-stat-playtime" onclick="selectStat('playtime')">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-clock" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                        <circle cx="12" cy="12" r="10" stroke="url(#g-clock)"/>
+                        <polyline points="12 6 12 12 16 14" stroke="url(#g-clock)"/>
+                    </svg>
+                    Temps de jeu
+                </button>
+                <button class="sidebar-btn" id="btn-stat-broken" onclick="selectStat('broken')">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-broken" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6d28d9"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+                        <path d="M14.5 2H22v7.5" stroke="url(#g-broken)"/>
+                        <path d="M22 2L13 11" stroke="url(#g-broken)"/>
+                        <path d="M10.5 6.5l-8 8a1.5 1.5 0 0 0 0 2.1l3 3a1.5 1.5 0 0 0 2.1 0l8-8" stroke="url(#g-broken)"/>
+                    </svg>
+                    Blocs cassés
+                </button>
+                <button class="sidebar-btn" id="btn-stat-placed" onclick="selectStat('placed')">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-placed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#818cf8"/></linearGradient></defs>
+                        <rect x="3" y="3" width="18" height="18" rx="2" stroke="url(#g-placed)"/>
+                        <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="url(#g-placed)"/>
+                    </svg>
+                    Blocs posés
+                </button>
+                <button class="sidebar-btn" id="btn-stat-deaths" onclick="selectStat('deaths')">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-skull" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dc2626"/><stop offset="100%" stop-color="#f87171"/></linearGradient></defs>
+                        <path d="M9 10h.01M15 10h.01" stroke="url(#g-skull)" stroke-width="2.5"/>
+                        <path d="M8 16h8" stroke="url(#g-skull)"/>
+                        <path d="M12 2C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26C17.81 13.47 19 11.38 19 9c0-3.87-3.13-7-7-7z" stroke="url(#g-skull)"/>
+                    </svg>
+                    Morts
+                </button>
+                <button class="sidebar-btn" id="btn-stat-distance" onclick="selectStat('distance')">
+                    <svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-run" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs>
+                        <circle cx="13" cy="4" r="1.5" stroke="url(#g-run)"/>
+                        <path d="M7 21l4-8 2 2 2-4" stroke="url(#g-run)"/>
+                        <path d="M17 13l-3-3 1-5-4 2-1 4" stroke="url(#g-run)"/>
+                    </svg>
+                    Distance
+                </button>
+            </div>
+
+            <!-- Affichage du graphique -->
+            <div class="chart-display-card">
+                <h2 id="current-chart-title">
+                    <svg class="chart-title-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <defs><linearGradient id="g-trophy" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                        <path d="M6 9H4a2 2 0 0 1-2-2V5h4" stroke="url(#g-trophy)"/>
+                        <path d="M18 9h2a2 2 0 0 0 2-2V5h-4" stroke="url(#g-trophy)"/>
+                        <path d="M8 21h8" stroke="url(#g-trophy)"/>
+                        <path d="M12 17v4" stroke="url(#g-trophy)"/>
+                        <path d="M6 5v4a6 6 0 0 0 12 0V5H6z" stroke="url(#g-trophy)"/>
+                    </svg>
+                    <span id="chart-title-text">Temps de jeu (Top 5)</span>
+                </h2>
+                <div class="custom-chart-wrapper">
+                    <div class="custom-chart-bars" id="custom-chart-bars">
+                        <!-- Barres générées en JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modale détail joueur -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <button class="modal-close" id="modal-close" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="20" height="20">
+                    <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="modal-avatar-wrap">
+                <img class="modal-avatar" id="modal-avatar" src="" alt="Avatar">
+                <div class="modal-avatar-glow"></div>
+            </div>
+
+            <div class="modal-body">
+                <div class="modal-name-row">
+                    <h2 class="modal-username" id="modal-username"></h2>
+                    <div class="modal-level-badge" id="modal-level">
+                        <span class="level-label">Niv.</span>
+                        <span class="level-value" id="modal-level-value">?</span>
+                    </div>
+                </div>
+
+                <div class="modal-stats">
+                    <div class="stat-card stat-card-full">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Discord</div>
+                            <div class="stat-value" id="modal-discord"></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Temps de jeu</div>
+                            <div class="stat-value" id="modal-playtime">0m</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Dernière connexion</div>
+                            <div class="stat-value" id="modal-lastjoin">En ligne</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Blocs posés</div>
+                            <div class="stat-value" id="modal-placed">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14.5 2H22v7.5M16 16L9.5 9.5M9.5 9.5 2.5 16.5A1.5 1.5 0 0 0 2.5 19l2.5 2.5a1.5 1.5 0 0 0 2.5 0L14.5 14.5"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Blocs cassés</div>
+                            <div class="stat-value" id="modal-broken">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 10h.01M15 10h.01M10 18h4m-8-5a6 6 0 1 1 12 0c0 2.2-1.8 4-4 4h-4c-2.2 0-4-1.8-4-4z"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Morts</div>
+                            <div class="stat-value" id="modal-deaths">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 22h18M6 18c0-3.3 2.7-6 6-6s6 2.7 6 6M9 9l3 3 3-3"/>
+                        </svg>
+                        <div>
+                            <div class="stat-label">Distance parcourue</div>
+                            <div class="stat-value" id="modal-distance">0 m</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-level-section">
+                    <div class="level-bar-label">
+                        <span>Progression niveau</span>
+                        <span class="level-coming-soon">À venir</span>
+                    </div>
+                    <div class="level-bar">
+                        <div class="level-bar-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>LumiPlugin &copy; 2025 &nbsp;•&nbsp; Crédits : Tim3738</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
